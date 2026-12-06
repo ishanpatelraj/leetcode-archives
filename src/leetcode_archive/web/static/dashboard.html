@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeetCode Archive — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="header-wrap">
+    <div class="topbar">
+      <div class="topbar-brand-group">
+        <a class="brand" href="/" aria-label="Back to landing page">
+          <svg class="brand-mark" viewBox="0 0 28 24" fill="none" aria-hidden="true">
+            <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3h5.2l2.3 2.5H23.5A2.5 2.5 0 0 1 26 8v10.5a2.5 2.5 0 0 1-2.5 2.5h-19A2.5 2.5 0 0 1 2 18.5v-13Z" stroke="#000000" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M11.5 11.5 8.5 14l3 2.5M16.5 11.5l3 2.5-3 2.5" stroke="#1f6f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>leetcode-archive</span>
+        </a>
+        <p id="archive-path" class="muted">Loading local archive...</p>
+      </div>
+      <div class="topbar-actions">
+        <span id="completeness-badge" class="badge">Checking...</span>
+        <a href="/" class="btn">Home</a>
+        <button id="refresh-btn" class="btn">Refresh</button>
+        <button id="open-sync-btn" class="btn btn-primary">Sync / Export</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <div class="card stat-card">
+        <span class="stat-label">Unique Problems</span>
+        <strong id="stat-problems" class="stat-value">0</strong>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-label">Total Submissions</span>
+        <strong id="stat-submissions" class="stat-value">0</strong>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-label">Accepted</span>
+        <strong id="stat-accepted" class="stat-value accent-green">0</strong>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-label">Missing Source Code</span>
+        <strong id="stat-missing" class="stat-value">0</strong>
+      </div>
+    </section>
+
+    <section class="breakdown-grid">
+      <div class="card">
+        <h2>Languages</h2>
+        <div id="lang-pills" class="pill-list"></div>
+      </div>
+      <div class="card">
+        <h2>Difficulty &amp; Status</h2>
+        <div id="diff-pills" class="pill-list"></div>
+        <div id="status-pills" class="pill-list" style="margin-top: 10px;"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <input id="search-input" type="search" placeholder="Search problem title, slug, or submission ID...">
+        <select id="status-filter">
+          <option value="all">All statuses</option>
+          <option value="Accepted">Accepted</option>
+          <option value="Wrong Answer">Wrong Answer</option>
+          <option value="Time Limit Exceeded">Time Limit Exceeded</option>
+          <option value="Runtime Error">Runtime Error</option>
+          <option value="Compile Error">Compile Error</option>
+        </select>
+        <select id="lang-filter">
+          <option value="all">All languages</option>
+        </select>
+        <select id="diff-filter">
+          <option value="all">All difficulties</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Problem</th>
+              <th>Difficulty</th>
+              <th>Status</th>
+              <th>Language</th>
+              <th>Runtime / Memory</th>
+              <th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody id="submissions-body">
+            <tr><td colspan="7" class="muted center">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <aside id="code-drawer" class="drawer hidden">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawer-title">Submission</h2>
+        <p id="drawer-meta" class="muted"></p>
+      </div>
+      <div class="drawer-actions">
+        <a id="drawer-link" class="btn" href="#" target="_blank" rel="noopener">Open Problem</a>
+        <button id="copy-code-btn" class="btn">Copy Code</button>
+        <button id="close-drawer-btn" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+    <div id="drawer-tags" class="pill-list"></div>
+    <pre id="drawer-code" class="code-box"></pre>
+  </aside>
+
+  <div id="sync-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Sync / Export Submissions</h2>
+        <button id="close-sync-btn" class="btn">Close</button>
+      </div>
+      <p class="muted">
+        Runs locally against LeetCode using either your <code>.env</code>/environment cookies or cookies entered below (kept in memory only).
+      </p>
+      <form id="sync-form" class="form-stack">
+        <label>
+          Mode
+          <select id="export-mode">
+            <option value="sync">Incremental Sync (new submissions only)</option>
+            <option value="full">Full Export</option>
+          </select>
+        </label>
+        <label>
+          Limit (optional, e.g. 10 for a quick test)
+          <input id="export-limit" type="number" min="1" placeholder="Leave blank for all accessible">
+        </label>
+        <label class="checkbox-row">
+          <input id="export-accepted" type="checkbox">
+          Accepted submissions only
+        </label>
+        <label>
+          LEETCODE_SESSION (optional if already in .env)
+          <input id="cookie-session" type="password" autocomplete="off" placeholder="Paste LEETCODE_SESSION">
+        </label>
+        <label>
+          csrftoken (optional if already in .env)
+          <input id="cookie-csrf" type="password" autocomplete="off" placeholder="Paste csrftoken">
+        </label>
+        <div class="form-footer">
+          <span id="job-status" class="muted">Idle</span>
+          <button id="start-export-btn" class="btn btn-primary" type="submit">Start</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

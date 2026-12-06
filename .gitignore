@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets & local config
+.env
+.env.*
+!.env.example
+*.cookies
+*.token
+
+# User data, databases, logs, and exports
+exports/*
+!exports/.gitkeep
+My-LeetCode-Archive/
+*.sqlite
+*.sqlite3
+*.db
+*.log
+*.log.*
+*.part
+*.tmp
+
+# IDE
+.vscode/
+.idea/

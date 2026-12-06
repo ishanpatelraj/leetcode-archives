@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>leetcode-archive — Own every submission you have ever written</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+  <div class="announcement-wrap">
+    <a class="announcement-pill" href="#auth-start">
+      <span class="accent-dot" aria-hidden="true"></span>
+      <span>v0.1.0 is ready — Export every LeetCode attempt locally</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+
+  <header class="header-wrap">
+    <div class="site-header">
+      <a class="brand" href="/" aria-label="leetcode-archive home">
+        <svg class="brand-mark" viewBox="0 0 28 24" fill="none" aria-hidden="true">
+          <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3h5.2l2.3 2.5H23.5A2.5 2.5 0 0 1 26 8v10.5a2.5 2.5 0 0 1-2.5 2.5h-19A2.5 2.5 0 0 1 2 18.5v-13Z" stroke="#000000" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M11.5 11.5 8.5 14l3 2.5M16.5 11.5l3 2.5-3 2.5" stroke="#1f6f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">leetcode-archive</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="#about">Overview</a>
+        <a href="#features">Features</a>
+        <a href="#benefits">Benefits</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="nav-action-link" href="/dashboard.html">Dashboard</a>
+        <a class="btn btn-primary btn-sm" href="#auth-start">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-band">
+      <div class="container hero-inner">
+        <h1 class="hero-title">Own every submission<br>you have ever written.</h1>
+        <p class="hero-intro">
+          Archive every accepted and non-accepted LeetCode attempt into SQLite, JSON, CSV, and per-problem source files &mdash; with incremental sync and a local web viewer.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#auth-start">Export Your Archive</a>
+          <a class="btn btn-secondary" href="/dashboard.html">Open Local Viewer</a>
+        </div>
+
+        <p class="trust-caption">
+          <svg class="check-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="7" fill="#1f6f3a"/>
+            <path d="m4.8 8.2 2.1 2.1 4.3-4.5" stroke="#fcfcfd" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Local-first on Windows &amp; Python 3.13 &middot; Cookies stay on your machine &middot; Zero telemetry</span>
+        </p>
+
+        <div id="auth-start" class="auth-card" aria-labelledby="auth-form-title">
+          <div class="auth-card-head">
+            <div>
+              <h2 id="auth-form-title" class="auth-title">Connect LeetCode Credentials</h2>
+              <p class="auth-subtitle">
+                Enter your browser session cookies from <strong>leetcode.com</strong> (<code>F12</code> &rarr; Application &rarr; Cookies) to start a local export or sync. Held in memory only for the active run.
+              </p>
+            </div>
+            <span id="server-conn-badge" class="status-pill">Checking local server...</span>
+          </div>
+
+          <form id="auth-export-form" class="auth-form" novalidate>
+            <div class="auth-grid">
+              <div class="field-group">
+                <label for="input-session">LEETCODE_SESSION</label>
+                <div class="secret-input-wrap">
+                  <input id="input-session" name="session_cookie" type="password" autocomplete="off" spellcheck="false" placeholder="Paste LEETCODE_SESSION cookie" required>
+                  <button type="button" class="toggle-vis-btn" data-target="input-session" aria-label="Show or hide LEETCODE_SESSION">Show</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="input-csrf">csrftoken</label>
+                <div class="secret-input-wrap">
+                  <input id="input-csrf" name="csrf_token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste csrftoken cookie" required>
+                  <button type="button" class="toggle-vis-btn" data-target="input-csrf" aria-label="Show or hide csrftoken">Show</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="auth-options-row">
+              <div class="field-group field-compact">
+                <label for="input-mode">Export Mode</label>
+                <select id="input-mode" name="mode">
+                  <option value="sync">Incremental Sync (new only)</option>
+                  <option value="full">Full Accessible History</option>
+                </select>
+              </div>
+
+              <div class="field-group field-compact">
+                <label for="input-limit">Submission Limit (optional)</label>
+                <input id="input-limit" name="limit" type="number" min="1" placeholder="e.g. 10 for test">
+              </div>
+
+              <label class="checkbox-field" for="input-accepted">
+                <input id="input-accepted" name="accepted_only" type="checkbox">
+                <span>Accepted only</span>
+              </label>
+            </div>
+
+            <div class="auth-footer">
+              <p id="auth-feedback" class="auth-feedback" role="status" aria-live="polite">
+                Ready. Credentials are cleared from the form immediately on submit.
+              </p>
+              <div class="auth-submit-group">
+                <button id="auth-submit-btn" type="submit" class="btn btn-primary">Authenticate &amp; Export</button>
+                <a class="btn btn-secondary" href="/dashboard.html">View Archive</a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="band band-default">
+      <div class="container">
+        <p class="eyebrow">01 / Why archive locally</p>
+        <p class="about-lead">
+          Your problem-solving history is years of debugging, tradeoffs, and second attempts &mdash; not just final accepted snapshots.
+        </p>
+        <div class="about-columns">
+          <p>
+            Most scripts only grab your latest accepted solution and overwrite earlier tries. <strong>leetcode-archive</strong> keeps every accessible attempt as its own record in SQLite, exports clean JSON and CSV datasets, and writes individual source files keyed by submission ID.
+          </p>
+          <p>
+            Everything runs strictly on your own computer under conservative rate limits, durable page checkpoints, and automatic credential redaction. When LeetCode changes something or pauses a run, you can inspect diagnostics or resume cleanly from the last page.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="band band-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">02 / Capabilities</p>
+          <h2 class="section-title">Built for complete, resumable archival</h2>
+        </div>
+
+        <article class="feature-hero-card">
+          <div class="feature-hero-copy">
+            <span class="feature-tag">Full Attempt Retention</span>
+            <h3>Every verdict, every language, zero overwrites</h3>
+            <p>
+              Accepted, Wrong Answer, Time Limit Exceeded, Runtime Error, and Compile Error attempts are stored separately under <code>Problems/0001-Two-Sum/submissions/</code> alongside a normalized SQLite index and manifest. Even if source code is unavailable for an older run, metadata is preserved.
+            </p>
+          </div>
+          <div class="feature-hero-media">
+            <svg viewBox="0 0 640 340" class="editorial-svg" role="img" aria-label="Illustration of archival folders, SQLite index, and submission code files">
+              <rect width="640" height="340" fill="#e3c9a1"/>
+              <path d="M0 245 Q180 205 340 245 T640 230 L640 340 L0 340 Z" fill="#c5ab84" opacity="0.45"/>
+              <g transform="translate(54,48)">
+                <rect x="0" y="0" width="236" height="236" rx="10" fill="#dac199" stroke="#000000" stroke-width="2.5"/>
+                <rect x="0" y="0" width="236" height="38" rx="10" fill="#18181a"/>
+                <rect x="0" y="26" width="236" height="12" fill="#18181a"/>
+                <circle cx="20" cy="19" r="4.5" fill="#e3c9a1"/>
+                <circle cx="35" cy="19" r="4.5" fill="#c5ab84"/>
+                <circle cx="50" cy="19" r="4.5" fill="#1f6f3a"/>
+                <rect x="20" y="58" width="128" height="12" rx="3" fill="#000000"/>
+                <rect x="20" y="84" width="196" height="34" rx="6" fill="#e3c9a1" stroke="#c5ab84" stroke-width="1.5"/>
+                <rect x="32" y="96" width="84" height="10" rx="2" fill="#1f6f3a"/>
+                <rect x="164" y="96" width="38" height="10" rx="2" fill="#000000"/>
+                <rect x="20" y="130" width="196" height="34" rx="6" fill="#e3c9a1" stroke="#c5ab84" stroke-width="1.5"/>
+                <rect x="32" y="142" width="102" height="10" rx="2" fill="#000000"/>
+                <rect x="164" y="142" width="38" height="10" rx="2" fill="#000000"/>
+                <rect x="20" y="176" width="196" height="34" rx="6" fill="#e3c9a1" stroke="#c5ab84" stroke-width="1.5"/>
+                <rect x="32" y="188" width="76" height="10" rx="2" fill="#1f6f3a"/>
+                <rect x="164" y="188" width="38" height="10" rx="2" fill="#000000"/>
+              </g>
+              <path d="M290 120 H348 M290 165 H348 M290 210 H348" stroke="#1f6f3a" stroke-width="2.5" stroke-dasharray="5 4"/>
+              <g transform="translate(348,40)">
+                <path d="M0 14 A10 10 0 0 1 10 4 H92 L112 24 H228 A10 10 0 0 1 238 34 V246 A10 10 0 0 1 228 256 H10 A10 10 0 0 1 0 246 Z" fill="#1f6f3a" stroke="#000000" stroke-width="2.5"/>
+                <rect x="22" y="54" width="194" height="178" rx="8" fill="#fcfcfd" stroke="#000000" stroke-width="2"/>
+                <rect x="38" y="74" width="68" height="10" rx="2" fill="#1f6f3a"/>
+                <rect x="38" y="96" width="150" height="8" rx="2" fill="#000000"/>
+                <rect x="52" y="114" width="132" height="8" rx="2" fill="#000000"/>
+                <rect x="52" y="132" width="110" height="8" rx="2" fill="#1f6f3a"/>
+                <rect x="38" y="150" width="90" height="8" rx="2" fill="#000000"/>
+                <rect x="38" y="180" width="156" height="32" rx="6" fill="#e3c9a1" stroke="#000000" stroke-width="1.5"/>
+                <rect x="50" y="192" width="88" height="8" rx="2" fill="#000000"/>
+              </g>
+            </svg>
+          </div>
+        </article>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3" stroke="#000000" stroke-width="2"/>
+              <path d="m8 12 2.5 2.5L16 9" stroke="#1f6f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h4>All Submission Statuses</h4>
+            <p>Captures Accepted, Wrong Answer, TLE, Runtime Error, and Compile Error records without filtering away learning history.</p>
+          </article>
+
+          <article class="feature-card">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H10l2 2h5.5A2.5 2.5 0 0 1 20 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-13Z" stroke="#000000" stroke-width="2"/>
+              <path d="M9 13h6" stroke="#1f6f3a" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <h4>Atomic Per-ID Files</h4>
+            <p>Writes each submission safely by ID and language extension so interrupted runs never leave truncated source files.</p>
+          </article>
+
+          <article class="feature-card">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <ellipse cx="12" cy="6" rx="7" ry="3" stroke="#000000" stroke-width="2"/>
+              <path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6" stroke="#000000" stroke-width="2"/>
+              <path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" stroke="#1f6f3a" stroke-width="2"/>
+            </svg>
+            <h4>SQLite, JSON &amp; CSV</h4>
+            <p>Maintains a single SQLite source of truth while regenerating portable JSON, CSV, and manifest files every run.</p>
+          </article>
+
+          <article class="feature-card">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 4v4.7h4.7" stroke="#1f6f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h4>Checkpoint &amp; Resume</h4>
+            <p>Saves durable page cursors after every batch. Press Ctrl+C anytime and continue cleanly with <code>--resume</code>.</p>
+          </article>
+
+          <article class="feature-card">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7 17 17 7M17 7H9M17 7v8" stroke="#1f6f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="3" y="3" width="18" height="18" rx="3" stroke="#000000" stroke-width="2"/>
+            </svg>
+            <h4>Incremental Sync</h4>
+            <p>Scans only your newest submissions until it meets already-archived IDs, keeping daily backups fast and polite.</p>
+          </article>
+
+          <article class="feature-card">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="9" rx="2" stroke="#000000" stroke-width="2"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#1f6f3a" stroke-width="2"/>
+            </svg>
+            <h4>Automatic Redaction</h4>
+            <p>Masks <code>LEETCODE_SESSION</code> and <code>csrftoken</code> in logs, exceptions, and diagnostics so secrets never leak.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="benefits" class="band band-default">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">03 / Why developers switch</p>
+          <h2 class="section-title">Designed to stay readable years from now</h2>
+        </div>
+
+        <div class="benefits-split">
+          <ol class="benefits-list">
+            <li class="benefit-item">
+              <span class="benefit-num">01</span>
+              <div>
+                <h3>Portable formats without vendor lock-in</h3>
+                <p>Browse your solutions in SQLite, query them in pandas or Excel via CSV, or open plain <code>.cpp</code>, <code>.py</code>, and <code>.java</code> files in any editor.</p>
+              </div>
+            </li>
+            <li class="benefit-item">
+              <span class="benefit-num">02</span>
+              <div>
+                <h3>Strict validation against schema drift</h3>
+                <p>Checks HTTP status, HTML redirects, challenge pages, and GraphQL <code>errors</code> before parsing, stopping cleanly with sanitized diagnostics.</p>
+              </div>
+            </li>
+            <li class="benefit-item">
+              <span class="benefit-num">03</span>
+              <div>
+                <h3>Revision-ready reports built offline</h3>
+                <p>Generates <code>statistics.md</code> and <code>topic_wise_progress.csv</code> locally, highlighting multi-attempt problems and topic coverage.</p>
+              </div>
+            </li>
+            <li class="benefit-item">
+              <span class="benefit-num">04</span>
+              <div>
+                <h3>Honest completeness tracking</h3>
+                <p>Every manifest and report marks whether an archive is complete, filtered, or partial &mdash; never guessing at missing history.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="benefits-media">
+            <svg viewBox="0 0 560 440" class="editorial-svg" role="img" aria-label="Full-bleed editorial illustration of local archive directory structure and statistics output">
+              <rect width="560" height="440" fill="#dac199"/>
+              <circle cx="445" cy="95" r="76" fill="#1f6f3a" opacity="0.16"/>
+              <g transform="translate(36,36)">
+                <rect width="488" height="368" rx="10" fill="#e3c9a1" stroke="#000000" stroke-width="2.5"/>
+                <rect width="488" height="44" rx="10" fill="#dac199"/>
+                <rect y="34" width="488" height="10" fill="#dac199"/>
+                <line x1="0" y1="44" x2="488" y2="44" stroke="#c5ab84" stroke-width="2"/>
+                <rect x="20" y="16" width="144" height="12" rx="3" fill="#000000"/>
+                <rect x="396" y="12" width="72" height="20" rx="6" fill="#1f6f3a"/>
+                <g transform="translate(24,68)">
+                  <rect width="206" height="128" rx="8" fill="#dac199" stroke="#c5ab84" stroke-width="2"/>
+                  <rect x="16" y="18" width="96" height="10" rx="2" fill="#000000"/>
+                  <rect x="16" y="42" width="144" height="8" rx="2" fill="#1f6f3a"/>
+                  <rect x="16" y="62" width="164" height="8" rx="2" fill="#000000"/>
+                  <rect x="16" y="82" width="120" height="8" rx="2" fill="#000000"/>
+                  <rect x="16" y="102" width="140" height="8" rx="2" fill="#000000"/>
+                </g>
+                <g transform="translate(254,68)">
+                  <rect width="210" height="128" rx="8" fill="#18181a"/>
+                  <rect x="18" y="20" width="84" height="10" rx="2" fill="#fcfcfd"/>
+                  <rect x="18" y="46" width="168" height="8" rx="2" fill="#e3c9a1"/>
+                  <rect x="18" y="66" width="142" height="8" rx="2" fill="#1f6f3a"/>
+                  <rect x="18" y="86" width="156" height="8" rx="2" fill="#fcfcfd"/>
+                  <rect x="18" y="106" width="96" height="8" rx="2" fill="#e3c9a1"/>
+                </g>
+                <g transform="translate(24,214)">
+                  <rect width="440" height="128" rx="8" fill="#dac199" stroke="#000000" stroke-width="2"/>
+                  <rect x="20" y="20" width="130" height="12" rx="3" fill="#000000"/>
+                  <rect x="20" y="50" width="110" height="56" rx="6" fill="#e3c9a1" stroke="#c5ab84" stroke-width="1.5"/>
+                  <rect x="34" y="66" width="52" height="16" rx="2" fill="#1f6f3a"/>
+                  <rect x="34" y="90" width="76" height="8" rx="2" fill="#000000"/>
+                  <rect x="148" y="50" width="128" height="56" rx="6" fill="#e3c9a1" stroke="#c5ab84" stroke-width="1.5"/>
+                  <rect x="162" y="66" width="66" height="16" rx="2" fill="#000000"/>
+                  <rect x="162" y="90" width="92" height="8" rx="2" fill="#000000"/>
+                  <rect x="294" y="50" width="126" height="56" rx="6" fill="#e3c9a1" stroke="#c5ab84" stroke-width="1.5"/>
+                  <rect x="308" y="66" width="58" height="16" rx="2" fill="#1f6f3a"/>
+                  <rect x="308" y="90" width="84" height="8" rx="2" fill="#000000"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="testimonials" class="band band-default band-tight-top">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">04 / Practitioner perspectives</p>
+          <h2 class="section-title">How engineers use their local archive</h2>
+          <p class="section-note">Representative scenarios illustrating real workflows with SQLite, CSV, and per-attempt folders.</p>
+        </div>
+
+        <div class="testimonial-rows">
+          <article class="testimonial-row">
+            <blockquote class="testimonial-quote">
+              &ldquo;Keeping my Wrong Answer and TLE attempts right next to the Accepted pass turned interview prep into a clear record of what tripped me up.&rdquo;
+            </blockquote>
+            <div class="testimonial-author">
+              <div class="avatar" aria-hidden="true">AK</div>
+              <div>
+                <strong>Aarav Kulkarni</strong>
+                <span>Backend Systems Engineer</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="testimonial-row">
+            <blockquote class="testimonial-quote">
+              &ldquo;Having every problem in clean folders plus a single SQLite database meant I could search my own dynamic programming notes completely offline.&rdquo;
+            </blockquote>
+            <div class="testimonial-author">
+              <div class="avatar avatar-accent" aria-hidden="true">ML</div>
+              <div>
+                <strong>Maya Lin</strong>
+                <span>Staff Compiler Developer</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="testimonial-row">
+            <blockquote class="testimonial-quote">
+              &ldquo;Incremental sync finishes in seconds and never touches older files. Resuming with Ctrl+C and --resume worked without duplicating a single row.&rdquo;
+            </blockquote>
+            <div class="testimonial-author">
+              <div class="avatar" aria-hidden="true">DR</div>
+              <div>
+                <strong>Daniel Reyes</strong>
+                <span>Platform Reliability Lead</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="band band-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">05 / Questions</p>
+          <h2 class="section-title">Frequently asked questions</h2>
+        </div>
+
+        <div class="faq-grid">
+          <article class="faq-item">
+            <h3>Why does it need LEETCODE_SESSION and csrftoken?</h3>
+            <p>LeetCode does not issue personal API keys for exporting submissions, so browser session cookies authenticate your local requests directly against your own account.</p>
+          </article>
+
+          <article class="faq-item">
+            <h3>Are my cookies stored or sent anywhere else?</h3>
+            <p>No. Credentials stay in memory during a run (or your local <code>.env</code> if you create one) and are automatically redacted from logs and error messages.</p>
+          </article>
+
+          <article class="faq-item">
+            <h3>Does it export non-accepted submissions too?</h3>
+            <p>Yes. By default every accessible verdict is archived as a separate file and SQLite row, unless you pass <code>--accepted-only</code> or filter by status.</p>
+          </article>
+
+          <article class="faq-item">
+            <h3>What happens if I interrupt a large export?</h3>
+            <p>Pressing Ctrl+C saves your page checkpoint and regenerates JSON/CSV outputs cleanly. Run <code>python -m leetcode_archive export --resume</code> to pick up where you left off.</p>
+          </article>
+
+          <article class="faq-item">
+            <h3>How does it handle LeetCode rate limits?</h3>
+            <p>Requests default to a conservative 1.2s delay, honor HTTP 429 <code>Retry-After</code> headers with bounded backoff, and stop immediately on security challenges.</p>
+          </article>
+
+          <article class="faq-item">
+            <h3>Does it download full problem statement HTML?</h3>
+            <p>No. By default it only records problem ID, title, slug, URL, difficulty, and topic tags so your archive stays lightweight and respects content boundaries.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="waitlist" class="band band-default">
+      <div class="container waitlist-card">
+        <div class="waitlist-copy">
+          <p class="eyebrow">06 / Release alerts</p>
+          <h2 class="section-title">Stay notified on schema &amp; CLI updates</h2>
+          <p class="waitlist-proof">Tracked locally with zero telemetry &middot; Compatible with Python 3.11&ndash;3.13 on Windows 11</p>
+        </div>
+
+        <form id="waitlist-form" class="waitlist-form" novalidate>
+          <label for="waitlist-email">Email address for release notes</label>
+          <div class="waitlist-row">
+            <input id="waitlist-email" type="email" placeholder="you@example.com" autocomplete="email" required>
+            <button type="submit" class="btn btn-primary">Notify Me</button>
+          </div>
+          <p id="waitlist-note" class="waitlist-note">
+            Local preview note: this form validates locally in your browser and never transmits your email to any external server.
+          </p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-columns">
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/dashboard.html">Archive Dashboard</a></li>
+            <li><a href="#auth-start">Authenticate &amp; Export</a></li>
+            <li><a href="#features">Core Features</a></li>
+            <li><a href="#benefits">Why Local-First</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>CLI Commands</h3>
+          <ul>
+            <li><a href="#faq">auth &amp; check-api</a></li>
+            <li><a href="#faq">export --resume</a></li>
+            <li><a href="#faq">sync &amp; stats</a></li>
+            <li><a href="#faq">web dashboard</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Documentation</h3>
+          <ul>
+            <li><a href="#about">Architecture</a></li>
+            <li><a href="#faq">API Research</a></li>
+            <li><a href="#faq">Security Policy</a></li>
+            <li><a href="#waitlist">Release Updates</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-wordmark" aria-hidden="true">leetcode-archive</div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">&copy; 2026 leetcode-archive &middot; MIT License &middot; Local-first personal code archive.</p>
+        <div class="footer-social">
+          <a href="/dashboard.html">Dashboard</a>
+          <a href="#auth-start">Start Export</a>
+          <a href="#faq">FAQ</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/landing.js"></script>
+</body>
+</html>
